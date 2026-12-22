@@ -17,7 +17,7 @@ async function each<T>(values: string[], check: (v: string) => Promise<T>): Prom
         out[i] = await check(values[i]);
       } catch (e) {
         if (!(e instanceof LeadFuzeError)) throw e;
-        if (e.code === "invalid") out[i] = { value: values[i], status: "invalid", note: "Not a valid format" };
+        if (e.code === "invalid") out[i] = { value: values[i], status: "invalid", note: "Did not pass the format check" };
         else if (e.code === "server") out[i] = { value: values[i], status: "unknown", note: "Could not be checked just now" };
         else stop = e;
       }
@@ -62,7 +62,7 @@ export function validationTools(server: McpServer, { api }: Context) {
     description:
       "Checks whether email addresses can receive mail: format, mail server, mailbox, and whether the domain accepts every address. Returns valid, risky, invalid or unknown for each. " +
       "Use it to clean a list before sending. Uses 1 validation from the LeadFuze account per address.",
-    input: { emails: z.array(z.string().min(3).max(320)).min(1).max(50).describe("1 to 50 email addresses") },
+    input: { emails: z.array(z.string().min(1).max(320)).min(1).max(50).describe("1 to 50 email addresses") },
     annotations: { ...USES_BALANCE, idempotentHint: true },
     card: true,
     invoking: "Validating emails",
@@ -81,7 +81,7 @@ export function validationTools(server: McpServer, { api }: Context) {
       "Checks whether phone numbers are real and dialable, and returns the standard format, line type (mobile or landline), carrier and region. " +
       "Use it to clean a call list. Uses 1 validation from the LeadFuze account per number.",
     input: {
-      phones: z.array(z.string().min(5).max(40)).min(1).max(50).describe("1 to 50 phone numbers in any common format"),
+      phones: z.array(z.string().min(1).max(40)).min(1).max(50).describe("1 to 50 phone numbers in any common format"),
       region: z.string().length(2).optional().describe("Two-letter country for numbers with no country code. Default US."),
     },
     annotations: { ...USES_BALANCE, idempotentHint: true },

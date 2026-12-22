@@ -5,9 +5,9 @@ import { config } from "../config.js";
 import { clean, plural, result } from "../format.js";
 import { type Context, READS, tool, USES_BALANCE } from "./kit.js";
 
-const STATUS: Record<string, string> = { done: "ready", pending: "in progress", processing: "in progress", failed: "failed" };
+const STATUS: Record<string, string> = { done: "ready", failed: "failed" };
 const scan = (s: any) =>
-  clean({ scan_id: s.id, topic: s.topic, audience: s.category_type, status: STATUS[s.status] ?? s.status, started: String(s.created_at ?? "").slice(0, 10) || undefined, open_url: `${config.appUrl}/intent` });
+  clean({ scan_id: s.id, topic: s.topic, audience: s.category_type, status: STATUS[s.status] ?? "in progress", started: String(s.created_at ?? "").slice(0, 10) || undefined, open_url: `${config.appUrl}/intent` });
 
 export function intentTools(server: McpServer, { api }: Context) {
   tool(server, "search_intent_topics", {

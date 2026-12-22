@@ -17,7 +17,7 @@ export const SCOPE = "leadfuze";
 const SECURITY = [{ type: "oauth2", scopes: [SCOPE] }];
 
 export const challenge = (error?: string) =>
-  `Bearer ${error ? `error="${error}", ` : ""}resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource/mcp", scope="${SCOPE}"`;
+  `Bearer ${error ? `error="${error}", ` : ""}resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource/mcp", scope="${SCOPE} openid email"`;
 
 type Shape = z.ZodRawShape;
 type ToolSpec<S extends Shape> = {
