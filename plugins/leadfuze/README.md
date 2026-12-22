@@ -9,7 +9,7 @@ Find B2B leads, enrich contacts, validate emails and phone numbers, find buyers 
 /plugin install leadfuze@leadfuze
 ```
 
-Then run `/mcp`, choose **leadfuze** and sign in. If you are new to LeadFuze, choose **Create an account** on the sign-in page. You come back to the same page when your account is ready.
+Then run `/mcp`, choose **leadfuze** and sign in. If you are new to LeadFuze, create your account on that page with your work email and the 6-digit code we send you. Then ask for your starter leads: 25 people from any market you describe, with contact details.
 
 ## What you can ask
 

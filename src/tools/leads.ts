@@ -153,6 +153,38 @@ export function leadTools(server: McpServer, { api }: Context) {
     },
   });
 
+  tool(server, "get_starter_leads", {
+    title: "Get your starter leads",
+    description:
+      "Gives a new LeadFuze account its 25 starter leads: people from the target market the user describes, with business email, phone and LinkedIn. " +
+      "Use this when get_account shows starter_leads as available, or the user just connected LeadFuze and wants leads. Each person picks once, so agree on the market first and check its size with count_leads. " +
+      "Call it with no filters to see starter leads that were already picked.",
+    input: { ...criteria, accept_fewer: z.boolean().optional().describe("Set to true only after the user agreed to get fewer than 25 people from a small market") },
+    annotations: { ...USES_BALANCE, idempotentHint: true },
+    card: true,
+    invoking: "Getting your starter leads",
+    invoked: "Starter leads ready",
+    run: async ({ accept_fewer, ...input }) => {
+      const asked = Object.values(input).some((v) => (Array.isArray(v) ? v.length : v));
+      const res = asked ? await api.post("/starter-leads", { ...(await toCriteria(api, input as Criteria)), accept_fewer: !!accept_fewer }) : await api.get("/starter-leads");
+      const people = (res.data ?? []).map(person);
+      const data = { ...clean({ status: res.state, matches: res.matches }), people };
+      if (people.length) {
+        const note = asked && !res.claimed ? "These starter leads were already picked, so the new filters were not used. " : "";
+        return result("people", data, `${note}${plural(people.length, "starter lead")} with contact details.`);
+      }
+      const why =
+        res.state === "unavailable"
+          ? "This account has no starter leads. Use search_leads instead."
+          : !asked
+            ? "The 25 starter leads have not been picked yet. Ask who the user wants to reach, then call this with those filters."
+            : res.matches
+              ? `Only ${plural(res.matches, "person matches", "people match")}, and starter leads are picked once. Loosen a filter to get 25, or call this again with accept_fewer if the user is happy with ${res.matches}.`
+              : "No one matches, so nothing was used. Loosen a filter: fewer titles, a wider size range or more states.";
+      return result(null, data, why);
+    },
+  });
+
   tool(server, "get_more_leads", {
     title: "Get the next page of leads",
     description: "Returns the next page of an earlier search_leads result, using its search_id and next_cursor. A cursor lasts about 14 minutes; after that, run the search again. Uses no credits.",

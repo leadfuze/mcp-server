@@ -17,7 +17,8 @@ export function accountTools(server: McpServer, ctx: Context) {
       email: z.string().optional(),
       name: z.string().optional(),
       account: z.string().optional(),
-      ready: z.boolean().describe("Whether the account can look up data"),
+      ready: z.boolean().describe("Whether every LeadFuze tool works for this account"),
+      starter_leads: z.enum(["available", "used"]).optional().describe("The 25 starter leads of a new account: available means get_starter_leads can pick them"),
       contact_records_left: z.number().optional(),
       validations_left: z.number().optional(),
       manage_url: z.string().optional(),
@@ -34,15 +35,18 @@ export function accountTools(server: McpServer, ctx: Context) {
         name: me.name,
         account: me.account_name,
         ready: !me.needs_plan,
-        contact_records_left: me.credits?.lead_database,
-        validations_left: me.credits?.validation,
-        manage_url: config.appUrl,
+        starter_leads: me.starter_leads,
+        contact_records_left: me.needs_plan ? undefined : me.credits?.lead_database,
+        validations_left: me.needs_plan ? undefined : me.credits?.validation,
+        manage_url: me.needs_plan ? config.accountInfoUrl : config.appUrl,
       });
       return result(
         null,
         data,
-        me.needs_plan
-          ? `Connected to ${me.account_name ?? "LeadFuze"}, but the account isn't set up for data yet. The account owner can finish setup in LeadFuze: ${config.appUrl}`
+        me.starter_leads === "available"
+          ? `Connected to ${me.account_name ?? "LeadFuze"}. 25 starter leads with contact details are ready to pick with get_starter_leads: ask who the user wants to reach.`
+          : me.needs_plan
+          ? `Connected to ${me.account_name ?? "LeadFuze"}. This account can size markets with count_leads${me.starter_leads ? " and read its starter leads with get_starter_leads" : ""}. What the other tools need: ${config.accountInfoUrl}`
           : `Connected to ${me.account_name ?? "LeadFuze"}${me.email ? ` as ${me.email}` : ""}.`,
       );
     },

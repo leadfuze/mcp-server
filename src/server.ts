@@ -12,13 +12,14 @@ import { validationTools } from "./tools/validation.js";
 import { visitorTools } from "./tools/visitors.js";
 
 const INSTRUCTIONS = `LeadFuze has five products, each with its own tools:
-- B2B lead database: count_leads, search_leads, get_more_leads, list_industries, reveal_leads, export_leads, get_export, find_companies
+- B2B lead database: count_leads, search_leads, get_more_leads, get_starter_leads, list_industries, reveal_leads, export_leads, get_export, find_companies
 - Contact enrichment: enrich_contact
 - Email and phone validation: validate_emails, validate_phones
 - Buyer intent data: search_intent_topics, start_intent_scan, get_intent_scans
 - Identity resolution pixel (people who visited the user's website): list_pixel_sites, get_site_visitors
 
-Search and count first; they use no credits. Before a tool that uses credits (reveal_leads, export_leads, enrich_contact, validate_emails, validate_phones, start_intent_scan), make sure the user asked for that number of records.
+When the user has just connected LeadFuze or is new to it, call get_account. If starter_leads is available, ask who they want to reach, size it with count_leads, then call get_starter_leads.
+Otherwise search and count first; they use no credits. Before a tool that uses credits (reveal_leads, export_leads, enrich_contact, validate_emails, validate_phones, start_intent_scan), make sure the user asked for that number of records.
 Never guess an email, phone number or any contact detail that a tool did not return. Contact data is for business outreach that follows the law and the recipient's opt-outs.`;
 
 export function createServer(token: string, identity?: Identity, userAgent?: string): McpServer {

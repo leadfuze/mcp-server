@@ -35,12 +35,13 @@ Then run `/mcp`, choose **leadfuze** and sign in.
 }
 ```
 
-No account yet? Choose **Create an account** when the sign-in page opens. You come back to the app when it is ready.
+No account yet? Create one on the sign-in page with your work email and the code we send you, then ask for your 25 starter leads.
 
 ## Tools
 
 | Product | Tools | Uses your balance |
 |---|---|---|
+| Starter leads for a new account | `get_starter_leads` | Once per person |
 | B2B lead database | `count_leads`, `search_leads`, `get_more_leads`, `list_industries`, `find_companies`, `get_export` | No |
 | | `reveal_leads`, `export_leads` | 1 credit per new person |
 | Contact enrichment | `enrich_contact` | 1 credit per match |

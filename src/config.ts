@@ -10,6 +10,8 @@ export const config = {
   publicUrl: trim(process.env.PUBLIC_URL ?? "https://mcp.leadfuze.com"),
   /** The LeadFuze web app, for links people can open */
   appUrl: trim(process.env.LEADFUZE_APP_URL ?? "https://console.leadfuze.com/app"),
+  /** Where people read what each kind of account includes. An information page: app directories don't allow checkout links. */
+  accountInfoUrl: "https://www.leadfuze.com/pricing/",
   /** OpenAI plugin domain verification token (served at /.well-known/openai-apps-challenge) */
   openaiChallenge: process.env.OPENAI_APPS_CHALLENGE ?? "",
   version: "2.0.0",

@@ -68,7 +68,7 @@ function toError(status: number, json: any, text: string): LeadFuzeError {
     case 402:
       // The API's own wording names prices and plans. App directories don't allow that inside a listing, so say it neutrally.
       if (/plan/i.test(msg)) {
-        return new LeadFuzeError(`This LeadFuze account isn't set up for this yet. The account owner can finish setup in LeadFuze (${config.appUrl}).`, 402, "plan");
+        return new LeadFuzeError(`This LeadFuze account doesn't include this tool. A new account can use count_leads and get_starter_leads (25 people with contact details). What the other tools need: ${config.accountInfoUrl}`, 402, "plan");
       }
       return new LeadFuzeError(`This LeadFuze account doesn't have enough balance for this. The account owner can manage it in LeadFuze (${config.appUrl}).`, 402, "credits");
     case 403:

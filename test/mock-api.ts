@@ -33,6 +33,7 @@ export async function startMockApi() {
   app.use(express.json());
   const calls: { method: string; path: string; body: any; headers: any }[] = [];
   const audience = { value: "" };
+  const picked = { leads: false };
 
   app.get("/oauth/userinfo", (req, res) => {
     const token = req.headers.authorization?.slice(7);
@@ -41,6 +42,7 @@ export async function startMockApi() {
     if (token === "lfo_other") return void res.json({ ...base, auth: "oauth", aud: "https://elsewhere.example/mcp" });
     if (token === "lfz_key") return void res.json({ ...base, auth: "api_key" });
     if (token === "lfz_noplan") return void res.json({ ...base, auth: "api_key", needs_plan: true, credits: undefined });
+    if (token === "lfo_new") return void res.json({ ...base, auth: "oauth", aud: audience.value, needs_plan: true, credits: undefined, starter_leads: picked.leads ? "used" : "available" });
     res.status(401).json({ error: "invalid_token" });
   });
 
@@ -49,7 +51,16 @@ export async function startMockApi() {
     calls.push({ method: req.method, path: req.path, body: req.body, headers: req.headers });
     if (req.headers.authorization === "Bearer lfz_noplan") return void res.status(402).json({ message: "Pick a plan to reveal or export contacts. Plans start at $250 a month." });
     if (req.headers.authorization === "Bearer lfo_broke" && req.method === "POST") return void res.status(402).json({ message: "Out of credits. Buy more for $100." });
+    if (req.headers.authorization === "Bearer lfo_new" && !["/starter-leads", "/leads-database/count", "/leads-database/catalog"].includes(req.path)) return void res.status(402).json({ message: "Pick a plan to start using LeadFuze." });
     next();
+  });
+  // Nevada stands for a market with only 3 people in it
+  api.get("/starter-leads", (_q, r) => void r.json({ success: true, state: picked.leads ? "used" : "available", data: picked.leads ? people : [] }));
+  api.post("/starter-leads", (q, r) => {
+    const small = q.body.filters?.state?.include?.[0] === "NV" && !q.body.accept_fewer;
+    const claimed = !picked.leads && !small;
+    if (claimed) picked.leads = true;
+    r.json({ success: true, state: picked.leads ? "used" : "available", data: picked.leads ? people : [], claimed, matches: small ? 3 : 25 });
   });
   api.get("/leads-database/catalog", (_q, r) => void r.json({ fields: [{ key: "primary_industry", choices: ["Truck Transportation", "Warehousing And Storage", "Construction", "Dental Offices", "Residential Building Construction", "Software Development"] }] }));
   api.post("/leads-database/count", (_q, r) => void r.json({ total: 1284, total_is_exact: true }));
@@ -93,5 +104,5 @@ export async function startMockApi() {
   const server = app.listen(0, "127.0.0.1");
   await new Promise((r) => server.once("listening", r));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  return { url, calls, audience, close: () => new Promise((r) => server.close(r)) };
+  return { url, calls, audience, picked, close: () => new Promise((r) => server.close(r)) };
 }

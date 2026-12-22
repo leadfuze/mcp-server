@@ -78,9 +78,9 @@ describe("tools", () => {
     const client = await connect();
     const { tools } = await client.listTools();
     await client.close();
-    const spends = ["enrich_contact", "export_leads", "reveal_leads", "start_intent_scan", "validate_emails", "validate_phones"];
+    const spends = ["enrich_contact", "export_leads", "get_starter_leads", "reveal_leads", "start_intent_scan", "validate_emails", "validate_phones"];
     expect(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name).sort()).toEqual(spends);
-    expect(tools).toHaveLength(17);
+    expect(tools).toHaveLength(18);
     for (const t of tools) {
       expect(t.title, t.name).toBeTruthy();
       expect(t.annotations, t.name).toMatchObject({ destructiveHint: false, openWorldHint: false });
@@ -107,6 +107,24 @@ describe("tools", () => {
     expect(res.structuredContent).toMatchObject({ view: "leads", total: 1284, next_cursor: "abc" });
     expect(res.structuredContent.leads).toHaveLength(3);
     expect(JSON.stringify(res)).not.toMatch(/northlinelogistics\.example"?,?"business_email|personal_/);
+  });
+
+  it("gives a new account its starter leads once", async () => {
+    mock.picked.leads = false;
+    const ask = (args = {}) => call("get_starter_leads", args, "lfo_new");
+    expect((await call("get_account", {}, "lfo_new")).structuredContent).toMatchObject({ ready: false, starter_leads: "available" });
+    expect((await ask()).content[0].text).toContain("not been picked yet");
+    const few = await ask({ states: ["NV"] });
+    expect(few.structuredContent).toMatchObject({ status: "available", matches: 3, people: [] });
+    const got = await ask({ states: ["TX"] });
+    expect(got.structuredContent).toMatchObject({ view: "people", status: "used", people: [{ business_email: "dana@northlinelogistics.example" }, {}, {}, {}, {}] });
+    expect(JSON.stringify(got)).not.toMatch(PRIVATE);
+    expect((await ask({ states: ["CA"] })).content[0].text).toContain("already picked");
+    expect((await ask()).structuredContent.people).toHaveLength(5);
+    expect((await call("count_leads", { states: ["TX"] }, "lfo_new")).structuredContent.total).toBe(1284);
+    const locked = await call("search_leads", { states: ["TX"] }, "lfo_new");
+    expect(locked.isError).toBe(true);
+    expect(locked.content[0].text).toContain("get_starter_leads");
   });
 
   it("suggests industries it knows", async () => {
@@ -173,7 +191,7 @@ describe("tools", () => {
     expect((await call("list_pixel_sites")).structuredContent.sites).toHaveLength(1);
   });
 
-  it.each(["lfz_noplan", "lfo_broke"])("never sells inside the conversation (%s)", async (token) => {
+  it.each(["lfz_noplan", "lfo_broke", "lfo_new"])("never sells inside the conversation (%s)", async (token) => {
     const res = await call("validate_emails", { emails: ["a@example.com"] }, token);
     expect(res.isError).toBe(true);
     expect(res.content[0].text).not.toMatch(/\$|billing|upgrade|buy|plan/i);

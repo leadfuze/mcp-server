@@ -10,6 +10,8 @@ export type Identity = {
   account_id: string;
   account_name?: string;
   needs_plan: boolean;
+  /** The 25 leads a new account picks once; absent for customers */
+  starter_leads?: "available" | "used";
   credits?: { lead_database?: number; validation?: number };
   auth: "oauth" | "api_key";
   aud?: string;

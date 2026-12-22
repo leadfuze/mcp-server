@@ -5,6 +5,8 @@ description: Build a B2B prospect list from a description of the ideal customer.
 
 # Build a prospect list
 
+New to LeadFuze? If `get_account` shows `starter_leads` as available, agree on the market with the user, check it with `count_leads`, then call `get_starter_leads`. It gives 25 people with contact details and can be used once per person, so don't call it with a market the user hasn't confirmed.
+
 1. Turn the request into filters: job titles, seniority, industry, company size, location, and which contact details must be on file. If the industry has no exact name, look it up with `list_industries`, or use `company_description` phrases for a niche. Ask one question only if the target is too vague to search.
 2. Call `count_leads`. Tell the user the size of the market. If it is over about 50,000, suggest one filter that narrows it. If it is under 20, loosen the tightest filter and say which one.
 3. Call `search_leads` and show the matches. Previews say which contact details are on file, not what they are.
