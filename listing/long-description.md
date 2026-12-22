@@ -1,4 +1,4 @@
-LeadFuze puts B2B contact data inside your conversation. Describe who you want to reach and get people, companies and contact details you can use, without switching to another tab or building filters by hand.
+Use this when you need B2B contact data: building a prospect list, finding decision makers, completing CRM records, cleaning an email or phone list, finding in-market buyers, or following up with website visitors. It's for sales reps, recruiters, agencies, marketers, founders and revenue operations teams. Describe who you want to reach and work with the results right in your conversation.
 
 B2B LEAD DATABASE
 Describe your ideal customer in plain words. Count the market, preview matches, then reveal business emails, mobile numbers, direct phones and LinkedIn URLs for the people you choose. Filter by job title, seniority, department, industry, company size, location, company domain or phrases in the company description. Export larger lists to your LeadFuze account as CSV or Excel.
@@ -25,5 +25,3 @@ THINGS TO ASK
 
 GOOD TO KNOW
 You sign in with a LeadFuze account. If you don't have one, you can create it during sign-in and come back to where you were. Searching and counting don't use your account balance. Before anything that does, the app tells you how many records are involved. LeadFuze returns business contact details only here: home addresses, personal emails and household information are left out. You can disconnect at any time.
-
-For sales teams, recruiters, agencies, marketers, founders and revenue operations.
