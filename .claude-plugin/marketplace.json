@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "leadfuze",
+  "description": "LeadFuze plugins for Claude Code",
+  "owner": { "name": "LeadFuze", "email": "help@leadfuze.com" },
+  "plugins": [
+    {
+      "name": "leadfuze",
+      "source": "./plugins/leadfuze",
+      "description": "B2B lead database, contact enrichment, email and phone validation, buyer intent data and website visitor identification",
+      "category": "productivity",
+      "homepage": "https://www.leadfuze.com/"
+    }
+  ]
+}
