@@ -51,7 +51,7 @@ write(".codex-plugin/plugin.json", {
   },
   extensions: {
     "com.openai": {
-      onboardingSkill: "build-prospect-list",
+      onboardingSkill: "./skills/build-prospect-list/SKILL.md",
       review: { ...listing.review, ...(video ? { demo_recording_url: video } : {}) },
       publication: { countries: listing.countries, release_notes: listing.releaseNotes },
     },

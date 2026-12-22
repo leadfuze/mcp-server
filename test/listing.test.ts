@@ -28,7 +28,9 @@ it("fits the length limits", () => {
 it("points at files and addresses that exist or are https", () => {
   for (const f of [plugin.interface.logo, plugin.interface.composerIcon, plugin.mcpServers, plugin.skills]) expect(existsSync(`${dir}/${f}`), f).toBe(true);
   for (const k of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) expect(plugin.interface[k]).toMatch(/^https:\/\//);
-  expect(readdirSync(`${dir}/skills`)).toContain(plugin.extensions["com.openai"].onboardingSkill);
+  const { onboardingSkill } = plugin.extensions["com.openai"];
+  expect(onboardingSkill).toMatch(/^\.\/skills\/[^/]+\/SKILL\.md$/);
+  expect(existsSync(`${dir}/${onboardingSkill}`)).toBe(true);
 });
 
 it("makes no promises about price and no ranking claims, and uses our names", () => {
