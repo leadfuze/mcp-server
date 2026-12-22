@@ -24,4 +24,4 @@ THINGS TO ASK
 - Who visited my website this week, and who should I call first?
 
 GOOD TO KNOW
-You sign in with a LeadFuze account. If you don't have one, you can create it during sign-in with your work email. New accounts can pick 25 starter leads, with contact details, from the market they describe. Searching and counting don't use your account balance. Before anything that does, the app tells you how many records are involved. LeadFuze returns business contact details only here: home addresses, personal emails and household information are left out. You can disconnect at any time.
+You sign in with a LeadFuze account. If you don't have one, you can create it during sign-in with your work email. Before it reveals, exports, enriches or validates anything, the app tells you how many records are involved. LeadFuze returns business contact details only here: home addresses, personal emails and household information are left out. You can disconnect at any time.
