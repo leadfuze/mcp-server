@@ -1,0 +1,27 @@
+[
+  {
+    "file": "1-b2b-lead-database.png",
+    "product": "B2B lead database",
+    "prompt": "Find operations leaders at Texas trucking and warehousing companies."
+  },
+  {
+    "file": "2-contact-enrichment.png",
+    "product": "Contact enrichment",
+    "prompt": "Who is behind this email, and what is their direct number?"
+  },
+  {
+    "file": "3-email-phone-validation.png",
+    "product": "Email and phone validation",
+    "prompt": "Check these emails before I send my campaign."
+  },
+  {
+    "file": "4-buyer-intent-data.png",
+    "product": "Buyer intent data",
+    "prompt": "Which buyer intent topics cover warehouse software?"
+  },
+  {
+    "file": "5-website-visitors.png",
+    "product": "Identity resolution pixel",
+    "prompt": "Who visited my website today, and what did they look at?"
+  }
+]

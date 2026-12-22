@@ -1,0 +1,12 @@
+{
+  "name": "leadfuze",
+  "displayName": "LeadFuze: B2B Lead Database",
+  "version": "1.0.0",
+  "description": "Find B2B leads, enrich contacts, validate emails and phone numbers, find buyers by intent, and see who visited your website, with LeadFuze data.",
+  "author": { "name": "LeadFuze", "email": "help@leadfuze.com", "url": "https://www.leadfuze.com/" },
+  "homepage": "https://www.leadfuze.com/",
+  "repository": "https://github.com/leadfuze/mcp-server",
+  "privacyPolicyUrl": "https://www.leadfuze.com/privacy/",
+  "license": "MIT",
+  "keywords": ["b2b-leads", "lead-generation", "lead-database", "sales-prospecting", "contact-enrichment", "email-finder", "email-validation", "phone-validation", "buyer-intent", "website-visitor-identification", "crm-enrichment", "outbound-sales"]
+}

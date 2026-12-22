@@ -1,226 +1,79 @@
-# LeadFuze Enrichment MCP Server
+# LeadFuze for Claude, ChatGPT and other AI apps
 
-## Description
+Find B2B leads, enrich contacts, validate emails and phone numbers, find buyers by intent, and see who visited your website, from any app that speaks the Model Context Protocol.
 
-Enable Claude to be your everyday sales prospector. Enrich contacts and companies with verified business data directly from Claude and other MCP-compatible AI agents. Get detailed person and company information including emails, phone numbers, job titles, company details, and social profiles.
+This repository holds:
 
-## Features
+- `src/`, `ui/`: the hosted server at `https://mcp.leadfuze.com/mcp` and the result cards it shows
+- `plugins/leadfuze/`: the Claude Code plugin, listed by `.claude-plugin/marketplace.json`
+- `listing/`: title, subtitle, description, keywords, review cases and screenshots for both directories
+- `scripts/package-chatgpt.mjs`: builds the ChatGPT plugin ZIP from the same skills and listing
 
-- **Email Enrichment**: Look up detailed person and company data using an email address
-- **LinkedIn Enrichment**: Look up detailed person and company data using a LinkedIn profile URL
-- **Email Validation**: Verify if an email address is deliverable, check format validity, and assess risk level
-- **Rich Data**: Returns verified business emails, phone numbers, job titles, company info, and social profiles
-- **No Match = No Charge**: Enrichment credits are only consumed when a profile match is found
+## Connect
 
-## Getting Started
+**Claude Code**
 
-1. Visit [LeadFuze Console](https://console.leadfuze.com/register) to create an account
-2. Your API key is automatically created on account setup
-3. Find your API key on the API Keys page (starts with `lfz_`)
-4. Configure the MCP server with your API key (see Configuration below)
+```
+/plugin marketplace add leadfuze/mcp-server
+/plugin install leadfuze@leadfuze
+```
 
-## Configuration
+Then run `/mcp`, choose **leadfuze** and sign in.
 
-**Just copy/paste the config below with your API key. No installation required.**
+**Claude (web, desktop, mobile):** Settings, Connectors, Add custom connector, `https://mcp.leadfuze.com/mcp`.
 
-### Claude.ai
-
-Connect to the hosted MCP server at `https://mcp.leadfuze.com/mcp` and enter your API key when prompted.
-
-### VS Code / Cursor
-
-Add the following to your `mcp.json` file (usually at `~/.cursor/mcp.json` or `~/.vscode/mcp.json`):
+**Anything else:** use the same address. Apps that support sign-in will open LeadFuze. For the ones that don't, send an API key from your LeadFuze account:
 
 ```json
 {
   "mcpServers": {
     "leadfuze": {
       "url": "https://mcp.leadfuze.com/mcp",
-      "headers": {
-        "Authorization": "Bearer lfz_your_api_key_here"
-      }
+      "headers": { "Authorization": "Bearer lfz_your_api_key_here" }
     }
   }
 }
 ```
 
-### Claude Desktop
+No account yet? Create one on the sign-in page with your work email and the code we send you, then ask for your 25 starter leads.
 
-Add to your Claude Desktop config file (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+## Tools
 
-```json
-{
-  "mcpServers": {
-    "leadfuze": {
-      "url": "https://mcp.leadfuze.com/mcp",
-      "headers": {
-        "Authorization": "Bearer lfz_your_api_key_here"
-      }
-    }
-  }
-}
+| Product | Tools | Uses your balance |
+|---|---|---|
+| Starter leads for a new account | `get_starter_leads` | Once per person |
+| B2B lead database | `count_leads`, `search_leads`, `get_more_leads`, `list_industries`, `find_companies`, `get_export` | No |
+| | `reveal_leads`, `export_leads` | 1 credit per new person |
+| Contact enrichment | `enrich_contact` | 1 credit per match |
+| Email and phone validation | `validate_emails`, `validate_phones` | 1 validation each |
+| Buyer intent data | `search_intent_topics`, `get_intent_scans` | No |
+| | `start_intent_scan` | 1 Intent Scan per topic |
+| Identity resolution pixel | `list_pixel_sites`, `get_site_visitors` | No |
+| Account | `get_account` | No |
+
+Only business contact details are returned. Home addresses, personal emails, dates of birth and household data are removed before anything reaches the conversation.
+
+Version 2 replaces `enrich_by_email` and `enrich_by_linkedin` with `enrich_contact`, and `validate_email` with `validate_emails`.
+
+## Develop
+
 ```
-
-Replace `lfz_your_api_key_here` with your actual API key from the LeadFuze console.
-
-## Rate Limits
-
-| Endpoint | Rate Limit |
-|----------|------------|
-| Enrichment (Email/LinkedIn) | 10,000 requests/minute |
-| Email Validation | 20,000 requests/minute |
-
-Need higher limits? Contact us at help@leadfuze.co
-
-## Examples
-
-### Example 1: Email Enrichment (Match Found)
-
-**User prompt:** "Look up the contact information for jane.doe@example-health.com"
-
-**What happens:**
-- Server searches LeadFuze database by email
-- Returns person profile with job title, company, location
-- Includes company details (industry, size, revenue)
-- Returns social profile links
-- One credit consumed for successful match
-
-**Example response:**
-```
-Found: Jane Doe
-- Email: jane.doe@example-health.com (Valid)
-- Title: Medical Assistant at Example Health Inc
-- Location: Phoenix, AZ
-- LinkedIn: linkedin.com/in/jane-doe-example
-
-Company: Example Health Inc
-- Industry: Hospitals And Health Care
-- Size: 1001-5000 employees
-- Revenue: $250M - $500M
-```
-
-### Example 2: LinkedIn Enrichment (Match Found)
-
-**User prompt:** "Get contact details for linkedin.com/in/johndoe-ceo"
-
-**What happens:**
-- Server searches LeadFuze database by LinkedIn URL
-- Returns person profile with verified business email
-- Includes company details and contact information
-- Returns additional social profiles if available
-- One credit consumed for successful match
-
-**Example response:**
-```
-Found: John Doe
-- Email: john.doe@acme-corp.com (Valid)
-- Title: CEO at Acme Corporation
-- Location: San Francisco, CA
-- Phone: +1-555-123-4567
-
-Company: Acme Corporation
-- Industry: Software Development
-- Size: 51-200 employees
-- Revenue: $10M - $50M
-```
-
-### Example 3: No Match Found (No Credit Consumed)
-
-**User prompt:** "Look up contact@nonexistent-domain-xyz.com"
-
-**What happens:**
-- Server searches LeadFuze database
-- No matching profile found in database
-- Returns "no match" response
-- **No credit consumed** - you only pay for successful matches
-
-**Example response:**
-```
-No match found for: contact@nonexistent-domain-xyz.com
-
-No credits were consumed for this lookup.
-Try searching with a different email or LinkedIn URL.
-```
-
-### Example 4: Email Validation
-
-**User prompt:** "Validate the email john@stripe.com"
-
-**What happens:**
-- Server checks if the email format is valid
-- Verifies the domain exists and has mail servers
-- Tests deliverability via SMTP
-- Assesses risk level (low, medium, high)
-- One credit consumed for validation
-
-**Example response:**
-```
-Email: john@stripe.com
-Status: RISKY
-Risk Level: medium
-
-Validation Details:
-- Valid Format: Yes
-- Deliverable: Yes
-- Host Exists: Yes
-- Catch-All: Yes
-- Full Inbox: No
-
-Email Info:
-- Username: john
-- Domain: stripe.com
-
-Credits Used: 1 | Remaining: 99
-```
-
-## Privacy Policy
-
-See our privacy policy: https://www.leadfuze.com/privacy
-
-## Support
-
-- Email: help@leadfuze.co
-- Documentation: https://www.leadfuze.com/api-docs/
-
----
-
-## Self-Hosting & Development
-
-**Most users don't need this section** - the Configuration section above connects you to LeadFuze's hosted server.
-
-This section is for:
-- **Enterprise users** who need to run the server on their own infrastructure (security/compliance requirements)
-- **Developers** contributing to this open-source project
-- **Offline usage** where you can't connect to mcp.leadfuze.com
-
-### Installation
-
-```bash
 npm install
-npm run build
+npm test                 # builds, then runs everything against a made-up LeadFuze API
+npm run dev              # http://localhost:3000/mcp
+npm run screenshots      # listing/screenshots, from sample data
+npm run package:chatgpt  # build/leadfuze-chatgpt-plugin.zip
+claude plugin validate ./plugins/leadfuze --profile directory --strict
 ```
 
-### Running Locally
+| Variable | Default | |
+|---|---|---|
+| `PUBLIC_URL` | `https://mcp.leadfuze.com` | This server's public address. Sign-ins are issued for it. |
+| `LEADFUZE_AUTH_SERVER` | `https://console.leadfuze.com` | Where people sign in |
+| `LEADFUZE_API_BASE` | `https://console.leadfuze.com/api/v1` | LeadFuze API |
+| `LEADFUZE_APP_URL` | `https://console.leadfuze.com/app` | For links people open |
+| `OPENAI_APPS_CHALLENGE` | | Domain token from OpenAI's plugin page, served at `/.well-known/openai-apps-challenge` |
+| `PORT` | `3000` | |
+| `LEADFUZE_API_KEY` | | Local (stdio) mode only |
 
-**stdio mode** (for Claude Desktop, Claude Code, MCP Inspector):
-```bash
-LEADFUZE_API_KEY=lfz_your_key node dist/index.js
-```
-
-**With MCP Inspector:**
-```bash
-LEADFUZE_API_KEY=lfz_your_key npx @modelcontextprotocol/inspector node dist/index.js
-```
-
-### Running as HTTP Server
-
-**HTTP mode** (for remote deployments):
-```bash
-LEADFUZE_API_KEY=lfz_your_key node dist/index.js --http --port 3000
-```
-
-This starts an HTTP server with:
-- MCP endpoint: `http://localhost:3000/mcp`
-- Health check: `http://localhost:3000/health`
-
-For production, deploy behind a reverse proxy (nginx) with TLS.
+[Privacy](https://www.leadfuze.com/privacy/) · [Terms](https://www.leadfuze.com/terms/) · [API reference](https://www.leadfuze.com/api-docs/) · help@leadfuze.com · MIT license

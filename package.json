@@ -1,43 +1,57 @@
 {
   "name": "leadfuze-mcp",
-  "version": "1.0.0",
-  "description": "MCP Server for LeadFuze Enrichment API - Enrich contacts and companies with verified business data",
+  "version": "2.0.0",
+  "description": "LeadFuze MCP server: B2B lead database, contact enrichment, email and phone validation, buyer intent data and website visitor identification",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/build-card.mjs",
     "start": "node dist/index.js",
-    "dev": "tsc && node dist/index.js",
-    "inspector": "npx @modelcontextprotocol/inspector node dist/index.js"
+    "start:http": "node dist/index.js --http",
+    "dev": "npm run build && node dist/index.js --http",
+    "test": "npm run build && vitest run",
+    "inspector": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "package:chatgpt": "node scripts/package-chatgpt.mjs",
+    "screenshots": "npm run build && tsx scripts/screenshots.ts listing/screenshots"
   },
   "keywords": [
     "mcp",
     "leadfuze",
-    "enrichment",
+    "b2b-leads",
+    "lead-database",
     "contact-enrichment",
-    "email-lookup",
-    "linkedin-lookup",
-    "b2b-data"
+    "email-validation",
+    "phone-validation",
+    "buyer-intent",
+    "website-visitor-identification"
   ],
   "author": "LeadFuze",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/justinmcgill/leadfuze-mcp.git"
+    "url": "https://github.com/leadfuze/mcp-server.git"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "cors": "^2.8.5",
     "express": "^5.2.1",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^20.10.0",
-    "typescript": "^5.3.0"
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.3.0",
+    "vitest": "^3.2.7"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "bin": {
+    "leadfuze-mcp": "dist/index.js"
   }
 }

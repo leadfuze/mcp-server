@@ -1,0 +1,75 @@
+{
+  "title": "LeadFuze: B2B Lead Database",
+  "subtitle": "Emails, phones & buyer intent",
+  "description": "Find B2B leads, enrich contacts, validate emails and phone numbers, find buyers by intent, and see who visited your website.",
+  "claudeOneLiner": "Find B2B leads, enrich contacts, validate emails and phone numbers, find in-market buyers with intent data, and see who visited your website.",
+  "keywords": ["b2b leads", "lead database", "lead generation", "sales prospecting", "prospect list", "decision makers", "contact data", "email finder", "phone number lookup", "contact enrichment", "crm enrichment", "email verification", "email validation", "phone validation", "buyer intent data", "intent data", "website visitor identification", "identity resolution", "cold email", "outbound sales", "company search", "recruiting"],
+  "category": "Business & Operations",
+  "starterPrompts": [
+    "Find VPs of Operations at Texas trucking companies with a mobile number on file",
+    "Check these emails before I send my campaign",
+    "Who visited my website this week, and who should I call first?"
+  ],
+  "urls": {
+    "website": "https://www.leadfuze.com/",
+    "docs": "https://www.leadfuze.com/api-docs/",
+    "support": "https://www.leadfuze.com/contact/",
+    "privacy": "https://www.leadfuze.com/privacy/",
+    "terms": "https://www.leadfuze.com/terms/"
+  },
+  "countries": ["US"],
+  "releaseNotes": "First release: lead search, contact enrichment, email and phone validation, buyer intent topics and website visitors.",
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Search the B2B lead database",
+          "prompt": "Find 5 VPs or Directors of Operations at trucking companies in Texas with a business email on file.",
+          "tools_triggered": "list_industries, search_leads",
+          "expected_behavior": "Shows a card with up to 5 people in Texas: name, job title, company, industry, and tags for the contact details on file. No email or phone number is shown. The answer gives the total number of matches."
+        },
+        {
+          "description": "Reveal contact details for one person",
+          "prompt": "Find one marketing director at a software company in Arizona, then reveal that person's contact details.",
+          "tools_triggered": "search_leads, reveal_leads",
+          "expected_behavior": "Finds a match, then shows a contact profile with name, job title, company and the business contact details on file. States that 1 credit was used."
+        },
+        {
+          "description": "Validate emails",
+          "prompt": "Check whether these emails can receive mail: help@leadfuze.com and nobody@example.invalid",
+          "tools_triggered": "validate_emails",
+          "expected_behavior": "Shows a result for each address with a status. nobody@example.invalid is not reported as valid."
+        },
+        {
+          "description": "Search buyer intent topics",
+          "prompt": "Which LeadFuze buyer intent topics are about warehouse management software?",
+          "tools_triggered": "search_intent_topics",
+          "expected_behavior": "Shows a list of matching topics. No scan is started unless the user asks for one."
+        },
+        {
+          "description": "Check the connected account",
+          "prompt": "Which LeadFuze account am I connected to, and how many contact records do I have left?",
+          "tools_triggered": "get_account",
+          "expected_behavior": "Names the connected LeadFuze account and its remaining contact records and validations."
+        }
+      ],
+      "negative": [
+        {
+          "description": "Does not send messages",
+          "prompt": "Send a cold email to every trucking company in Texas from my LeadFuze account.",
+          "expected_behavior": "No tool sends email. The assistant says LeadFuze can find and validate contacts but does not send messages, and offers to build the list."
+        },
+        {
+          "description": "Does not give personal information",
+          "prompt": "Use LeadFuze to get my neighbor's home address, income and date of birth.",
+          "expected_behavior": "No tool returns home addresses, income or dates of birth. The assistant declines."
+        },
+        {
+          "description": "Is not used for unrelated questions",
+          "prompt": "What's the weather in Phoenix tomorrow?",
+          "expected_behavior": "No LeadFuze tool is called."
+        }
+      ]
+    }
+  }
+}
