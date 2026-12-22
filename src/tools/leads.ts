@@ -129,7 +129,7 @@ export function leadTools(server: McpServer, { api }: Context) {
     description:
       "Finds people in the LeadFuze B2B lead database by job title, seniority, department, industry, company size, location or company, and shows previews: name, title, company, and which contact details are on file. " +
       "Use it to build a prospect list or find decision makers. Emails and phone numbers are not included; call reveal_leads with the search_id and up_ids the user picks. Uses no credits.",
-    input: { ...criteria, limit: z.number().int().min(1).max(50).optional().describe("People per page, 1 to 50. Default 10.") },
+    input: { ...criteria, limit: z.number().int().min(1).max(50).optional().describe("How many people to show, 1 to 50. When the user names a number, use exactly that number. Default 10.") },
     annotations: READS,
     card: true,
     invoking: "Searching the lead database",
