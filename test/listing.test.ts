@@ -21,6 +21,7 @@ it("fits the length limits", () => {
   for (const p of i.defaultPrompt) expect(p.length).toBeLessThanOrEqual(128);
   const l = json("listing/listing.json");
   expect(l.claudeOneLiner.length).toBeLessThanOrEqual(200);
+  expect(readFileSync("listing/claude-description.md", "utf8").length).toBeLessThanOrEqual(2000);
   const { positive, negative } = plugin.extensions["com.openai"].review.test_cases;
   expect([positive.length, negative.length]).toEqual([5, 3]);
 });
@@ -35,7 +36,8 @@ it("points at files and addresses that exist or are https", () => {
 
 it("makes no promises about price and no ranking claims, and uses our names", () => {
   const skills = readdirSync(`${dir}/skills`).map((s) => readFileSync(`${dir}/skills/${s}/SKILL.md`, "utf8"));
-  const text = JSON.stringify(plugin) + skills.join();
+  const claude = readFileSync("listing/claude-description.md", "utf8") + readFileSync("plugins/leadfuze/README.md", "utf8");
+  const text = JSON.stringify(plugin) + skills.join() + claude;
   expect(text).not.toMatch(/\$\d|\bfree\b|trial|discount|pricing plan|\bbest\b|#1|official|leading|TrafficID|annual contract|—/i);
   expect(skills.join()).not.toMatch(/claude|chatgpt/i);
 });

@@ -1,5 +1,6 @@
 {
   "name": "leadfuze",
+  "displayName": "LeadFuze: B2B Lead Database",
   "version": "1.0.0",
   "description": "Find B2B leads, enrich contacts, validate emails and phone numbers, find buyers by intent, and see who visited your website, with LeadFuze data.",
   "author": { "name": "LeadFuze", "email": "help@leadfuze.com", "url": "https://www.leadfuze.com/" },
