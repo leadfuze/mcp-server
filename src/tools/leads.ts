@@ -111,7 +111,7 @@ export function leadTools(server: McpServer, { api }: Context) {
     title: "Count matching leads",
     description:
       "Counts how many people in the LeadFuze B2B lead database match a target market (job title, seniority, department, industry, company size, location, contact details on file). " +
-      "Use it to size a market or compare segments before searching. Uses no credits.",
+      "Useful for sizing a market or comparing segments. Uses no credits.",
     input: criteria,
     annotations: READS,
     invoking: "Sizing the market",
@@ -128,8 +128,8 @@ export function leadTools(server: McpServer, { api }: Context) {
     title: "Search B2B leads",
     description:
       "Finds people in the LeadFuze B2B lead database by job title, seniority, department, industry, company size, location or company, and shows previews: name, title, company, and which contact details are on file. " +
-      "Use it to build a prospect list or find decision makers. Emails and phone numbers are not included; call reveal_leads with the search_id and up_ids the user picks. Uses no credits.",
-    input: { ...criteria, limit: z.number().int().min(1).max(50).optional().describe("How many people to show, 1 to 50. When the user names a number, use exactly that number. Default 10.") },
+      "Useful for building a prospect list or finding decision makers. Emails and phone numbers are not included. Uses no credits.",
+    input: { ...criteria, limit: z.number().int().min(1).max(50).optional().describe("The number of people requested, 1 to 50. Default 10.") },
     annotations: READS,
     card: true,
     invoking: "Searching the lead database",
@@ -157,9 +157,9 @@ export function leadTools(server: McpServer, { api }: Context) {
     title: "Get your starter leads",
     description:
       "Gives a new LeadFuze account its 25 starter leads: people from the target market the user describes, with business email, phone and LinkedIn. " +
-      "Use this when get_account shows starter_leads as available, or the user just connected LeadFuze and wants leads. Each person picks once, so agree on the market first and check its size with count_leads. " +
-      "Call it with no filters to see starter leads that were already picked.",
-    input: { ...criteria, accept_fewer: z.boolean().optional().describe("Set to true only after the user agreed to get fewer than 25 people from a small market") },
+      "Each account picks its target market once. " +
+      "With no filters, it returns the starter leads that were already picked.",
+    input: { ...criteria, accept_fewer: z.boolean().optional().describe("True when the user has agreed to get fewer than 25 people from a small market") },
     annotations: { ...USES_BALANCE, idempotentHint: true },
     card: true,
     invoking: "Getting your starter leads",
@@ -187,7 +187,7 @@ export function leadTools(server: McpServer, { api }: Context) {
 
   tool(server, "get_more_leads", {
     title: "Get the next page of leads",
-    description: "Returns the next page of an earlier search_leads result, using its search_id and next_cursor. A cursor lasts about 14 minutes; after that, run the search again. Uses no credits.",
+    description: "Returns the next page of an earlier search_leads result, using its search_id and next_cursor. A cursor lasts about 14 minutes; after that, a new search is needed. Uses no credits.",
     input: { search_id: z.string().uuid(), next_cursor: z.string().min(1).max(4000) },
     annotations: READS,
     card: true,
@@ -202,7 +202,7 @@ export function leadTools(server: McpServer, { api }: Context) {
 
   tool(server, "list_industries", {
     title: "Find industry names",
-    description: "Finds the exact industry names the LeadFuze database uses, to pass to search_leads, count_leads or find_companies. Uses no credits.",
+    description: "Finds the exact industry names the LeadFuze database uses. Uses no credits.",
     input: { search: z.string().min(2).max(100).describe('What the companies do, e.g. "trucking" or "dental"') },
     annotations: READS,
     invoking: "Looking up industries",
@@ -217,7 +217,7 @@ export function leadTools(server: McpServer, { api }: Context) {
     title: "Reveal contact details",
     description:
       "Gets business email, mobile and direct phone, LinkedIn URL and company details for up to 100 people from a search_leads result. " +
-      "Uses 1 LeadFuze credit per new person; someone revealed in the last 30 days uses none. Confirm how many people to reveal with the user before calling this, unless they already named the people or the number.",
+      "Uses 1 LeadFuze credit per new person; someone revealed in the last 30 days uses none.",
     input: {
       search_id: z.string().uuid().describe("search_id from search_leads"),
       up_ids: z.array(z.string().min(1).max(100)).min(1).max(100).describe("up_id values from that search"),
@@ -237,8 +237,8 @@ export function leadTools(server: McpServer, { api }: Context) {
   tool(server, "export_leads", {
     title: "Export leads to a list",
     description:
-      "Saves people from a search_leads result as a named list in LeadFuze, ready to download as CSV or Excel. Runs in the background; check it with get_export. " +
-      "Uses 1 LeadFuze credit per new person. Always confirm the number of people with the user before calling this.",
+      "Saves people from a search_leads result as a named list in LeadFuze, ready to download as CSV or Excel. Runs in the background. " +
+      "Uses 1 LeadFuze credit per new person.",
     input: {
       search_id: z.string().uuid().describe("search_id from search_leads"),
       name: z.string().min(1).max(80).describe("A name for the list"),
