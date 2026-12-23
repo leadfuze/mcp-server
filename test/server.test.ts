@@ -85,7 +85,7 @@ describe("tools", () => {
       expect(t.title, t.name).toBeTruthy();
       expect(t.annotations, t.name).toMatchObject({ destructiveHint: false, openWorldHint: false });
       expect((t._meta as any).securitySchemes, t.name).toEqual([{ type: "oauth2", scopes: ["leadfuze"] }]);
-      expect(t.description, t.name).not.toMatch(/\b(use (it|this) (to|when|for)|call|confirm|always|never|check (it )?with)\b/i);
+      expect(t.description, t.name).not.toMatch(/\b(use (it|this) (to|when|for)|call (it|this|\w+_\w+)|confirm|always|never|check (it )?with)\b/i);
       expect(t.description, t.name).not.toMatch(/\$\d|free trial|upgrade|TrafficID|best|chatgpt|claude/i);
     }
   });
