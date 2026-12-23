@@ -44,12 +44,19 @@ const joined = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(
 const empty = (text: string) => h("p", { cls: "empty" }, text);
 /** Actions go back through the conversation, so the person sees and confirms anything that uses balance. */
 const ask = (text: string) => void app.sendMessage({ role: "user", content: [{ type: "text", text }] }).catch(() => {});
+/** The ids go to the model quietly, so the message the person sees reads like something they would say. */
+async function askToReveal(picked: Map<string, string>, search: string) {
+  const ids = `up_ids ${[...picked.keys()].join(", ")}`;
+  const names = `Reveal contact details for ${[...picked.values()].join(", ")}`;
+  const told = await app.updateModelContext({ content: [{ type: "text", text: `The user picked these people to reveal: search_id ${search}, ${ids}.` }] }).then(() => true, () => false);
+  ask(told ? `${names}.` : `${names} (${ids}) from this LeadFuze search.`);
+}
 const canAsk = () => !!app.getHostCapabilities()?.message;
 
 const VIEWS: Record<string, (d: Data) => Child[]> = {
   leads(d) {
     const picked = new Map<string, string>();
-    const reveal = h("button", { cls: "main", disabled: true, onclick: () => ask(`Reveal contact details for ${[...picked.values()].join(", ")} (up_ids ${[...picked.keys()].join(", ")}) from this LeadFuze search.`) }, "Reveal contacts") as HTMLButtonElement;
+    const reveal = h("button", { cls: "main", disabled: true, onclick: () => void askToReveal(picked, d.search_id) }, "Reveal contacts") as HTMLButtonElement;
     const rows = d.leads.map((p: Data) => {
       const box = h("input", { type: "checkbox", "aria-label": `Select ${p.name}` }) as HTMLInputElement;
       box.addEventListener("change", () => {
