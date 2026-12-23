@@ -9,7 +9,7 @@ export function companyTools(server: McpServer, { api }: Context) {
     title: "Find companies",
     description:
       "Finds companies in the LeadFuze database by domain, name, industry, employee count or a job title they employ, and returns name, domain, size and industry. " +
-      "Use it for account lists or to identify a company. To find people there, call search_leads with company_domains. Give at least one filter. Uses no credits.",
+      "Useful for account lists or for identifying a company. At least one filter is required. Uses no credits.",
     input: {
       domain: z.string().max(255).optional().describe("e.g. example.com"),
       company_name: z.string().min(3).max(512).optional(),
