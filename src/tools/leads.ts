@@ -13,11 +13,12 @@ const DEPARTMENTS = [
   "Executive", "Operations", "Information Technology", "Education", "Sales", "Finance", "Health Services", "Engineering", "Community And Social Services", "Marketing",
   "Human Resources", "Media And Communications", "Real Estate", "Legal", "Government", "Product Management", "Administrative", "Military And Protective Services",
 ] as const;
+const HAS_HELP = "Only people with these contact details on file";
 const HAS = { business_email: "has_business_email", mobile_phone: "has_mobile_phone", direct_phone: "has_direct_number", linkedin: "has_linkedin_url" } as const;
 
 const list = (what: string, max = 20) => z.array(z.string().min(1).max(200)).max(max).optional().describe(what);
 
-const criteria = {
+const allCriteria = {
   job_titles: list('Job titles to include, e.g. ["VP of Sales", "Head of Sales"]'),
   exclude_job_titles: list('Job titles to leave out, e.g. ["Assistant"]'),
   similar_titles: z.boolean().optional().describe("Also match close variations of the titles. Default true. Turn off when using more than about 8 titles."),
@@ -32,10 +33,10 @@ const criteria = {
   states: list('US states by two-letter code, e.g. ["TX", "AZ"]', 51),
   countries: list('Countries by two-letter code, e.g. ["US", "CA"]'),
   cities: list('Cities people work in, e.g. ["Phoenix"]'),
-  has: z.array(z.enum(Object.keys(HAS) as [keyof typeof HAS])).optional().describe("Only people with these contact details on file"),
+  has: z.array(z.enum(Object.keys(HAS) as [keyof typeof HAS])).optional().describe(HAS_HELP),
   keywords: z.string().max(500).optional().describe("Free text across name, job title, company, industry, city and state. Prefer the specific filters."),
 };
-type Criteria = z.infer<z.ZodObject<typeof criteria>>;
+type Criteria = z.infer<z.ZodObject<typeof allCriteria>>;
 
 let industriesCache: { at: number; list: string[] } | undefined;
 async function industries(api: LeadFuzeApi): Promise<string[]> {
@@ -106,7 +107,10 @@ export async function toCriteria(api: LeadFuzeApi, c: Criteria, limit?: number) 
   };
 }
 
-export function leadTools(server: McpServer, { api }: Context) {
+export function leadTools(server: McpServer, { api, workOnly }: Context) {
+  // LeadFuze still says which people have a mobile on file, but an address that never returns one doesn't offer the filter
+  const criteria = workOnly ? { ...allCriteria, has: allCriteria.has.unwrap().element.exclude(["mobile_phone"]).array().optional().describe(HAS_HELP) } : allCriteria;
+
   tool(server, "count_leads", {
     title: "Count matching leads",
     description:
@@ -141,7 +145,7 @@ export function leadTools(server: McpServer, { api }: Context) {
         api.post("/leads-database/search", body),
         api.post("/leads-database/count", countBody).catch(() => ({ total: null })),
       ]);
-      const leads = (page.data ?? []).map(preview);
+      const leads = (page.data ?? []).map((p: any) => preview(p, workOnly));
       const data = clean({ search_id: page.search_id, total: count.total, leads, next_cursor: page.next_cursor });
       return result(
         "leads",
@@ -167,7 +171,7 @@ export function leadTools(server: McpServer, { api }: Context) {
     run: async ({ accept_fewer, ...input }) => {
       const asked = Object.values(input).some((v) => (Array.isArray(v) ? v.length : v));
       const res = asked ? await api.post("/starter-leads", { ...(await toCriteria(api, input as Criteria)), accept_fewer: !!accept_fewer }) : await api.get("/starter-leads");
-      const people = (res.data ?? []).map(person);
+      const people = (res.data ?? []).map((p: any) => person(p, workOnly));
       const data = { ...clean({ status: res.state, matches: res.matches }), people };
       if (people.length) {
         const note = asked && !res.claimed ? "These starter leads were already picked, so the new filters were not used. " : "";
@@ -195,7 +199,7 @@ export function leadTools(server: McpServer, { api }: Context) {
     invoked: "More leads found",
     run: async ({ search_id, next_cursor }) => {
       const page = await api.get(`/leads-database/searches/${search_id}/pages/${encodeURIComponent(next_cursor)}`);
-      const leads = (page.data ?? []).map(preview);
+      const leads = (page.data ?? []).map((p: any) => preview(p, workOnly));
       return result("leads", { ...clean({ search_id, next_cursor: page.next_cursor }), leads }, leads.length ? `Showing ${leads.length} more.` : "No more matches.");
     },
   });
@@ -216,7 +220,7 @@ export function leadTools(server: McpServer, { api }: Context) {
   tool(server, "reveal_leads", {
     title: "Reveal contact details",
     description:
-      "Gets business email, mobile and direct phone, LinkedIn URL and company details for up to 100 people from a search_leads result. " +
+      `Gets business email, ${workOnly ? "" : "mobile and "}direct phone, LinkedIn URL and company details for up to 100 people from a search_leads result. ` +
       "Uses 1 LeadFuze credit per new person; someone revealed in the last 30 days uses none.",
     input: {
       search_id: z.string().uuid().describe("search_id from search_leads"),
@@ -228,11 +232,13 @@ export function leadTools(server: McpServer, { api }: Context) {
     invoked: "Contact details revealed",
     run: async ({ search_id, up_ids }) => {
       const res = await api.post(`/leads-database/searches/${search_id}/reveal`, { ids: [...new Set(up_ids)] });
-      const people = (res.data ?? []).map(person);
+      const people = (res.data ?? []).map((p: any) => person(p, workOnly));
       const used = res.credits_used ?? res.credits?.used;
       return result("people", { ...clean({ credits_used: used, credits_left: res.credits_remaining ?? res.credits?.remaining }), people }, `Revealed ${plural(people.length, "person", "people")}${used === undefined ? "" : `, using ${plural(used, "credit")}`}.`);
     },
   });
+
+  if (workOnly) return;
 
   tool(server, "export_leads", {
     title: "Export leads to a list",

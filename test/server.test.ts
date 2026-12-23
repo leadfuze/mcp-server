@@ -71,8 +71,22 @@ describe("sign-in", () => {
       return got;
     };
     const [all, claude] = [await names("/mcp"), await names("/claude")];
-    expect(all.tools.filter((t) => !claude.tools.includes(t)).sort()).toEqual(["get_site_visitors", "list_pixel_sites"]);
-    expect(claude.instructions).not.toMatch(/visitor|pixel/i);
+    expect(all.tools.filter((t) => !claude.tools.includes(t)).sort()).toEqual(["export_leads", "get_export", "get_site_visitors", "list_pixel_sites"]);
+    expect(claude.instructions).not.toMatch(/visitor|pixel|export/i);
+  });
+
+  it("returns work details only at Claude's directory address", async () => {
+    const client = await connect("lfo_good", "/claude");
+    const run = async (name: string, args: Record<string, unknown>) => (await client.callTool({ name, arguments: args })).structuredContent as any;
+    const found = await run("search_leads", { job_titles: ["VP of Operations"] });
+    const revealed = await run("reveal_leads", { search_id: found.search_id, up_ids: found.leads.map((l: any) => l.up_id) });
+    const enriched = await run("enrich_contact", { email: revealed.people[0].business_email });
+    const starters = await run("get_starter_leads", { job_titles: ["VP of Operations"] });
+    const { tools } = await client.listTools();
+    await client.close();
+    for (const r of [revealed, enriched, starters]) expect(r.people[0].business_email).toBeTruthy();
+    expect(JSON.stringify([found, revealed, enriched, starters])).not.toMatch(/mobile/);
+    expect(JSON.stringify(tools.filter((t) => t.name !== "validate_phones"))).not.toMatch(/mobile/i);
   });
 
   it("accepts an API key", async () => {

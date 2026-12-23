@@ -18,10 +18,11 @@ export const config = {
 };
 
 /**
- * The addresses this server answers on. Claude's directory doesn't list tools that put names to anonymous website visitors,
- * so its address leaves those two out; everything else is the same.
+ * The addresses this server answers on. Claude's directory lists business-contact tools only when they return
+ * work details, and never tools that put names to website visitors. So its address leaves out the visitor tools, mobile numbers,
+ * and exports (their files hold every field LeadFuze has on a person). Everything else is the same.
  */
-export const ENDPOINTS = { "/mcp": { visitors: true }, "/claude": { visitors: false } } as const;
+export const ENDPOINTS = { "/mcp": { workOnly: false }, "/claude": { workOnly: true } } as const;
 export type Endpoint = keyof typeof ENDPOINTS;
 
 export const resourceUrl = (at: Endpoint = "/mcp") => `${config.publicUrl}${at}`;

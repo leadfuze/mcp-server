@@ -55,7 +55,7 @@ export function createApp() {
         return void rpcError(res, 503, "LeadFuze could not check your sign-in. Try again in a moment.");
       }
       // stateless: every request gets its own server, so any instance can answer and nothing is shared between accounts
-      const server = createServer(token, identity, req.headers["user-agent"], ENDPOINTS[at].visitors);
+      const server = createServer(token, identity, req.headers["user-agent"], ENDPOINTS[at].workOnly);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       res.on("close", () => {
         void transport.close();

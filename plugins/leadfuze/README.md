@@ -33,7 +33,7 @@ In Claude Code you can also install it straight from this repository, then run `
 
 ## What it uses and what it sees
 
-Searching and counting use nothing. Revealing, exporting, enriching, validating and intent scans use your LeadFuze account's balance, and the skills agree the number with you first.
+Searching and counting use nothing. Revealing, enriching, validating and intent scans use your LeadFuze account's balance, and the skills agree the number with you first.
 
 The plugin connects to `https://mcp.leadfuze.com/claude` with your LeadFuze sign-in. It sends the searches, emails, phone numbers and URLs you ask it to look up. It installs no hooks and runs no background programs. You can disconnect at any time.
 
