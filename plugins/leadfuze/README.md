@@ -41,4 +41,12 @@ The plugin connects to `https://mcp.leadfuze.com/claude` with your LeadFuze sign
 
 LeadFuze's business contact data comes from data co-op members, data partners and the open web. We hold it based on our and our customers' legitimate interest in business-to-business outreach, and we follow US privacy laws, including the CCPA. Anyone listed can be removed at https://www.leadfuze.com/opt-out/ or by emailing support@leadfuze.com.
 
+## Where the contact data comes from
+
+LeadFuze's business contact data comes from data co-op members, data partners and the open web. We hold it based on our and our customers' legitimate interest in business-to-business outreach, and we follow US privacy laws, including the CCPA. Anyone listed can be removed at https://www.leadfuze.com/opt-out/ or by emailing support@leadfuze.com.
+
+## Website visitors and consent
+
+Website visitor results come only from sites where the user has installed the LeadFuze pixel. Site owners can set it to load only after a visitor accepts in their consent banner. Visitors who are identified can opt out at the same address.
+
 [Privacy](https://www.leadfuze.com/privacy/) · [Terms](https://www.leadfuze.com/terms/) · [API reference](https://www.leadfuze.com/api-docs/) · help@leadfuze.com
