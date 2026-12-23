@@ -14,7 +14,7 @@ export function intentTools(server: McpServer, { api }: Context) {
     title: "Search buyer intent topics",
     description:
       "Searches the LeadFuze buyer intent catalog for topics people are researching online, such as a product category, service or competitor. " +
-      "Use it when the user wants in-market buyers; then offer to start a scan with start_intent_scan. Uses no credits.",
+      "Useful for finding the topics in-market buyers research. Uses no credits.",
     input: { search: z.string().min(2).max(255).describe('e.g. "warehouse management" or "payroll software"') },
     annotations: READS,
     card: true,
@@ -30,8 +30,8 @@ export function intentTools(server: McpServer, { api }: Context) {
   tool(server, "start_intent_scan", {
     title: "Start an intent scan",
     description:
-      "Starts a scan for people currently researching one or more buyer intent topics. Results are prepared in the background; check with get_intent_scans. " +
-      "Uses 1 Intent Scan from the LeadFuze account per topic. Always confirm the topics with the user before calling this.",
+      "Starts a scan for people currently researching one or more buyer intent topics. Results are prepared in the background. " +
+      "Uses 1 Intent Scan from the LeadFuze account per topic.",
     input: {
       topics: z
         .array(z.object({ topic_id: z.string().max(50), topic: z.string().max(255), audience: z.enum(["b2b", "b2c"]) }))

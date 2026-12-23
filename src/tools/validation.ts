@@ -61,7 +61,7 @@ export function validationTools(server: McpServer, { api }: Context) {
     title: "Validate emails",
     description:
       "Checks whether email addresses can receive mail: format, mail server, mailbox, and whether the domain accepts every address. Returns valid, risky, invalid or unknown for each. " +
-      "Use it to clean a list before sending. Uses 1 validation from the LeadFuze account per address.",
+      "Useful for cleaning a list before sending. Uses 1 validation from the LeadFuze account per address.",
     input: { emails: z.array(z.string().min(1).max(320)).min(1).max(50).describe("1 to 50 email addresses") },
     annotations: { ...USES_BALANCE, idempotentHint: true },
     card: true,
@@ -79,7 +79,7 @@ export function validationTools(server: McpServer, { api }: Context) {
     title: "Validate phone numbers",
     description:
       "Checks whether phone numbers are real and dialable, and returns the standard format, line type (mobile or landline), carrier and region. " +
-      "Use it to clean a call list. Uses 1 validation from the LeadFuze account per number.",
+      "Useful for cleaning a call list. Uses 1 validation from the LeadFuze account per number.",
     input: {
       phones: z.array(z.string().min(1).max(40)).min(1).max(50).describe("1 to 50 phone numbers in any common format"),
       region: z.string().length(2).optional().describe("Two-letter country for numbers with no country code. Default US."),

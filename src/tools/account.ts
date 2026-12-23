@@ -10,7 +10,7 @@ export function accountTools(server: McpServer, ctx: Context) {
     title: "Get LeadFuze account",
     description:
       "Shows which LeadFuze account is connected, who is signed in, and how many contact records and validations the account has left. " +
-      "Use it when the user asks which account they are using or how much balance is left, or before a large reveal, export or validation run.",
+      "Useful for seeing which account is in use and how much balance is left. Uses no credits.",
     input: {},
     output: {
       id: z.string().describe("Stable opaque id of the signed-in LeadFuze user"),
