@@ -35,9 +35,9 @@ Searching and counting use nothing. Revealing, enriching and validating use your
 
 The plugin connects to `https://mcp.leadfuze.com/claude` with your LeadFuze sign-in. It sends the searches, emails, phone numbers and URLs you ask it to look up. It installs no hooks and runs no background programs. You can disconnect at any time.
 
-## Where the contact data comes from
+## What it doesn't do
 
-LeadFuze's business contact data comes from data co-op members, data partners and the open web. We hold it based on our and our customers' legitimate interest in business-to-business outreach, and we follow US privacy laws, including the CCPA. Anyone listed can be removed at https://www.leadfuze.com/opt-out/ or by emailing support@leadfuze.com.
+The plugin doesn't record calls or meetings, track website visitors, or monitor what anyone does online. It looks up business contact records LeadFuze already holds, only when you ask. Our [privacy policy](https://www.leadfuze.com/privacy/) explains how those records are collected and used.
 
 ## Where the contact data comes from
 
