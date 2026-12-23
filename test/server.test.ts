@@ -27,9 +27,9 @@ afterAll(async () => {
 });
 beforeEach(() => void (mock.calls.length = 0));
 
-async function connect(token = "lfo_good") {
+async function connect(token = "lfo_good", headers: Record<string, string> = {}) {
   const client = new Client({ name: "test", version: "1" });
-  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${token}`, ...headers } } }));
   return client;
 }
 async function call(name: string, args: Record<string, unknown> = {}, token?: string): Promise<any> {
@@ -88,6 +88,17 @@ describe("tools", () => {
       expect(t.description, t.name).not.toMatch(/\b(use (it|this) (to|when|for)|call (it|this|\w+_\w+)|confirm|always|never|check (it )?with)\b/i);
       expect(t.description, t.name).not.toMatch(/\$\d|free trial|upgrade|TrafficID|best|chatgpt|claude/i);
     }
+  });
+
+  it.each(["Claude-User", "claude-code/2.1.0"])("leaves the website visitor tools out for %s", async (agent) => {
+    const client = await connect("lfo_good", { "User-Agent": agent });
+    const { tools } = await client.listTools();
+    const instructions = client.getInstructions() ?? "";
+    await client.close();
+    expect(tools).toHaveLength(16);
+    expect(tools.map((t) => t.name)).not.toContain("get_site_visitors");
+    expect(tools.map((t) => t.name)).not.toContain("list_pixel_sites");
+    expect(instructions).not.toMatch(/pixel|visitor/i);
   });
 
   it("maps plain filters to the lead database's own", async () => {

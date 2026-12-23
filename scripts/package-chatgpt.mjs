@@ -19,6 +19,8 @@ rmSync(dir, { recursive: true, force: true });
 mkdirSync(`${dir}/.codex-plugin`, { recursive: true });
 mkdirSync(`${dir}/assets`);
 cpSync("plugins/leadfuze/skills", `${dir}/skills`, { recursive: true });
+// ChatGPT also gets the website visitor skill, which the Claude plugin leaves out
+cpSync("listing/chatgpt-skills", `${dir}/skills`, { recursive: true });
 cpSync("assets/icon.png", `${dir}/assets/icon.png`);
 
 write(".codex-plugin/plugin.json", {
