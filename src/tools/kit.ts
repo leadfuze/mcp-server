@@ -3,10 +3,10 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { z } from "zod";
 import { LeadFuzeApi, LeadFuzeError } from "../api.js";
 import type { Identity } from "../auth.js";
-import { config } from "../config.js";
+import { config, type Endpoint } from "../config.js";
 import { CARD_URI } from "../card.js";
 
-export type Context = { api: LeadFuzeApi; identity?: Identity };
+export type Context = { api: LeadFuzeApi; identity?: Identity; /** Leaves out exports and website visitors */ businessOnly?: boolean };
 
 /** Only fetches. */
 export const READS = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
@@ -16,8 +16,8 @@ export const USES_BALANCE = { readOnlyHint: false, destructiveHint: false, openW
 export const SCOPE = "leadfuze";
 const SECURITY = [{ type: "oauth2", scopes: [SCOPE] }];
 
-export const challenge = (error?: string) =>
-  `Bearer ${error ? `error="${error}", ` : ""}resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource/mcp", scope="${SCOPE} openid email"`;
+export const challenge = (error?: string, at: Endpoint = "/mcp") =>
+  `Bearer ${error ? `error="${error}", ` : ""}resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource${at}", scope="${SCOPE} openid email"`;
 
 type Shape = z.ZodRawShape;
 type ToolSpec<S extends Shape> = {

@@ -2,7 +2,7 @@
   "mcpServers": {
     "leadfuze": {
       "type": "http",
-      "url": "https://mcp.leadfuze.com/mcp"
+      "url": "https://mcp.leadfuze.com/claude"
     }
   }
 }

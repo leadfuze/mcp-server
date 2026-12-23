@@ -2,7 +2,7 @@
   "title": "LeadFuze: B2B Lead Database",
   "subtitle": "Emails, phones & buyer intent",
   "description": "Find B2B leads, enrich contacts, validate emails and phone numbers, find buyers by intent, and see who visited your website.",
-  "claudeOneLiner": "Find B2B leads, enrich contacts, validate emails and phone numbers, find in-market buyers with intent data, and see who visited your website.",
+  "claudeOneLiner": "Find B2B leads, enrich contacts, validate emails and phone numbers, and find in-market buyers with intent data.",
   "keywords": ["b2b leads", "lead database", "lead generation", "sales prospecting", "prospect list", "decision makers", "contact data", "email finder", "phone number lookup", "contact enrichment", "crm enrichment", "email verification", "email validation", "phone validation", "buyer intent data", "intent data", "website visitor identification", "identity resolution", "cold email", "outbound sales", "company search", "recruiting"],
   "category": "Business & Operations",
   "starterPrompts": [

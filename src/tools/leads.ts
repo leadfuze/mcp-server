@@ -106,7 +106,7 @@ export async function toCriteria(api: LeadFuzeApi, c: Criteria, limit?: number) 
   };
 }
 
-export function leadTools(server: McpServer, { api }: Context) {
+export function leadTools(server: McpServer, { api, businessOnly }: Context) {
   tool(server, "count_leads", {
     title: "Count matching leads",
     description:
@@ -233,6 +233,8 @@ export function leadTools(server: McpServer, { api }: Context) {
       return result("people", { ...clean({ credits_used: used, credits_left: res.credits_remaining ?? res.credits?.remaining }), people }, `Revealed ${plural(people.length, "person", "people")}${used === undefined ? "" : `, using ${plural(used, "credit")}`}.`);
     },
   });
+
+  if (businessOnly) return;
 
   tool(server, "export_leads", {
     title: "Export leads to a list",

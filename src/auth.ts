@@ -1,7 +1,7 @@
 /** Checks who a bearer token belongs to by asking the LeadFuze console, and remembers the answer briefly. */
 import { createHash } from "node:crypto";
 import { LeadFuzeError } from "./api.js";
-import { config, resourceUrl } from "./config.js";
+import { config, ENDPOINTS, type Endpoint, resourceUrl } from "./config.js";
 
 export type Identity = {
   sub: string;
@@ -46,7 +46,7 @@ export async function authenticate(token: string): Promise<Identity> {
   cache.delete(key);
   const me = await fetchIdentity(token);
   // an OAuth token is bound to the server it was issued for (RFC 8707); API keys have no audience
-  if (me.auth === "oauth" && ![resourceUrl(), config.publicUrl].includes((me.aud ?? "").replace(/\/$/, ""))) throw new LeadFuzeError("This sign-in was made for a different service. Reconnect LeadFuze.", 401, "auth");
+  if (me.auth === "oauth" && ![config.publicUrl, ...(Object.keys(ENDPOINTS) as Endpoint[]).map(resourceUrl)].includes((me.aud ?? "").replace(/\/$/, ""))) throw new LeadFuzeError("This sign-in was made for a different service. Reconnect LeadFuze.", 401, "auth");
   if (cache.size > 5000) cache.clear();
   cache.set(key, { until: Date.now() + TTL, me });
   return me;

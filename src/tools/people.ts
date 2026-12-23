@@ -10,7 +10,7 @@ export function peopleTools(server: McpServer, { api }: Context) {
     title: "Enrich a contact",
     description:
       "Looks up one person from an email address, a LinkedIn profile URL or a phone number, and returns their name, job title, business email, business phones, LinkedIn URL and company details. " +
-      "Useful for completing a CRM record or finding out who is behind an email. Takes exactly one of the inputs. Uses 1 LeadFuze credit when there is a match and none when there isn't.",
+      "Useful for completing a CRM record. Takes exactly one of the inputs. Uses 1 LeadFuze credit when there is a match and none when there isn't.",
     input: {
       email: z.string().email().optional(),
       linkedin_url: z.string().max(500).optional().describe("e.g. linkedin.com/in/someone"),

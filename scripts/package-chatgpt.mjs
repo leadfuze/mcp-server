@@ -19,6 +19,8 @@ rmSync(dir, { recursive: true, force: true });
 mkdirSync(`${dir}/.codex-plugin`, { recursive: true });
 mkdirSync(`${dir}/assets`);
 cpSync("plugins/leadfuze/skills", `${dir}/skills`, { recursive: true });
+// website visitors and exports: not in the Claude plugin, whose address leaves those tools out (see ENDPOINTS in src/config.ts)
+cpSync("listing/chatgpt-skills", `${dir}/skills`, { recursive: true });
 cpSync("assets/icon.png", `${dir}/assets/icon.png`);
 
 write(".codex-plugin/plugin.json", {
