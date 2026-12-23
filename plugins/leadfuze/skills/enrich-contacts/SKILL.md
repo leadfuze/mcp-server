@@ -1,6 +1,6 @@
 ---
 name: enrich-contacts
-description: Complete contact records from an email, phone number or LinkedIn URL. Use when the user wants to know who someone is, fill gaps in a CRM export or CSV, or add job titles, companies and phone numbers to a list.
+description: Complete contact records from an email, phone number or LinkedIn URL. Use when the user wants to complete a contact, fill gaps in a CRM export or CSV, or add job titles, companies and phone numbers to a list.
 ---
 
 # Enrich contacts
