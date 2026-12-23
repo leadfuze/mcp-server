@@ -7,7 +7,7 @@
     {
       "name": "leadfuze",
       "source": "./plugins/leadfuze",
-      "description": "B2B lead database, contact enrichment, email and phone validation, and buyer intent data",
+      "description": "B2B lead database, contact enrichment, and email and phone validation",
       "category": "productivity",
       "homepage": "https://www.leadfuze.com/"
     }

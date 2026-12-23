@@ -6,7 +6,7 @@ import type { Identity } from "../auth.js";
 import { config, type Endpoint } from "../config.js";
 import { CARD_URI } from "../card.js";
 
-export type Context = { api: LeadFuzeApi; identity?: Identity; /** Leaves out exports and website visitors */ businessOnly?: boolean };
+export type Context = { api: LeadFuzeApi; identity?: Identity; /** Leaves out exports, buyer intent and website visitors */ businessOnly?: boolean };
 
 /** Only fetches. */
 export const READS = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;

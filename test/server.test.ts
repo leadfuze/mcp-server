@@ -59,7 +59,7 @@ describe("sign-in", () => {
     expect(res.headers.get("www-authenticate")).toContain('error="invalid_token"');
   });
 
-  it("leaves visitors and exports out at Claude's directory address", async () => {
+  it("leaves visitors, buyer intent and exports out at Claude's directory address", async () => {
     const res = await fetch(`${base}/claude`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     expect(res.status).toBe(401);
     expect(res.headers.get("www-authenticate")).toContain(`resource_metadata="${base}/.well-known/oauth-protected-resource/claude"`);
@@ -71,8 +71,8 @@ describe("sign-in", () => {
       return got;
     };
     const [all, claude] = [await names("/mcp"), await names("/claude")];
-    expect(all.tools.filter((t) => !claude.tools.includes(t)).sort()).toEqual(["export_leads", "get_export", "get_site_visitors", "list_pixel_sites"]);
-    expect(claude.instructions).not.toMatch(/visitor|pixel|export/i);
+    expect(all.tools.filter((t) => !claude.tools.includes(t)).sort()).toEqual(["export_leads", "get_export", "get_intent_scans", "get_site_visitors", "list_pixel_sites", "search_intent_topics", "start_intent_scan"]);
+    expect(claude.instructions).not.toMatch(/visitor|pixel|export|intent/i);
   });
 
   it("accepts an API key", async () => {
