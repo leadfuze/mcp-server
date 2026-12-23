@@ -5,7 +5,7 @@ import { LeadFuzeError } from "../api.js";
 import { clean, person, result } from "../format.js";
 import { type Context, tool, USES_BALANCE } from "./kit.js";
 
-export function peopleTools(server: McpServer, { api, workOnly }: Context) {
+export function peopleTools(server: McpServer, { api }: Context) {
   tool(server, "enrich_contact", {
     title: "Enrich a contact",
     description:
@@ -34,7 +34,7 @@ export function peopleTools(server: McpServer, { api, workOnly }: Context) {
         if (!(e instanceof LeadFuzeError && e.code === "not_found")) throw e;
       }
       const rows = Array.isArray(res?.data) ? res.data : res?.data ? [res.data] : [];
-      const people = rows.slice(0, 1).map((p: any) => person(p, workOnly));
+      const people = rows.slice(0, 1).map(person);
       return result("people", { ...clean({ credits_left: res?.credits?.remaining }), people }, people.length ? `Found ${people[0].name ?? "a match"}.` : "No match on file. No credit was used.");
     },
   });

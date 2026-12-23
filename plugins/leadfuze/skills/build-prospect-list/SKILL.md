@@ -13,6 +13,6 @@ New to LeadFuze? If `get_account` shows `starter_leads` as available, agree on t
 4. Agree on how many people the user wants, and say that each new person uses one LeadFuze credit.
    - Call `reveal_leads` with the people they picked, up to 100 at a time.
    - For more people, get the next page with `get_more_leads` and reveal those too.
-5. When working in a project folder and the user wants a file, write the revealed people to a CSV with the columns name, job_title, company, domain, business_email, direct_phone, linkedin_url.
+5. When working in a project folder and the user wants a file, write the revealed people to a CSV with the columns name, job_title, company, domain, business_email, mobile_phone, direct_phone, linkedin_url.
 
 Do not guess or build an email address from a pattern. If a field is missing, leave it empty.

@@ -29,8 +29,8 @@ const short = (v: unknown, n = 240): string | undefined => {
 const BUSINESS_CONTACT = ["business_email", "mobile_phone", "direct_number", "linkedin_url"];
 
 /** A preview row from a lead database search: who and where, plus which contact details are on file. */
-export function preview(p: any, workOnly = false) {
-  const onFile = p.on_file && typeof p.on_file === "object" ? BUSINESS_CONTACT.filter((k) => p.on_file[k] && !(workOnly && k === "mobile_phone")) : undefined;
+export function preview(p: any) {
+  const onFile = p.on_file && typeof p.on_file === "object" ? BUSINESS_CONTACT.filter((k) => p.on_file[k]) : undefined;
   return clean({
     up_id: p.up_id,
     name: [p.first_name, p.last_name].filter(Boolean).join(" ") || undefined,
@@ -49,7 +49,7 @@ export function preview(p: any, workOnly = false) {
 }
 
 /** A full person record (reveal or enrichment), business fields only. */
-export function person(p: any, workOnly = false) {
+export function person(p: any) {
   const c = p.company && typeof p.company === "object" ? p.company : {};
   const social = p.social && typeof p.social === "object" ? p.social : {};
   return clean({
@@ -60,7 +60,7 @@ export function person(p: any, workOnly = false) {
     department: p.department,
     business_email: first(p.business_email),
     business_email_status: p.business_email_validation_status,
-    mobile_phone: workOnly ? undefined : phone(p.mobile_phone),
+    mobile_phone: phone(p.mobile_phone),
     direct_phone: phone(p.direct_number),
     linkedin_url: first(p.linkedin_url ?? social.linkedin_url),
     location: [p.professional_city, p.professional_state].filter(Boolean).join(", ") || undefined,
