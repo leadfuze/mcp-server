@@ -27,9 +27,9 @@ afterAll(async () => {
 });
 beforeEach(() => void (mock.calls.length = 0));
 
-async function connect(token = "lfo_good") {
+async function connect(token = "lfo_good", at = "/mcp") {
   const client = new Client({ name: "test", version: "1" });
-  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}${at}`), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
   return client;
 }
 async function call(name: string, args: Record<string, unknown> = {}, token?: string): Promise<any> {
@@ -57,6 +57,22 @@ describe("sign-in", () => {
     const res = await fetch(`${base}/mcp`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: "{}" });
     expect(res.status).toBe(401);
     expect(res.headers.get("www-authenticate")).toContain('error="invalid_token"');
+  });
+
+  it("leaves the visitor tools out at Claude's directory address", async () => {
+    const res = await fetch(`${base}/claude`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toContain(`resource_metadata="${base}/.well-known/oauth-protected-resource/claude"`);
+    expect(await (await fetch(`${base}/.well-known/oauth-protected-resource/claude`)).json()).toMatchObject({ resource: `${base}/claude` });
+    const names = async (at: string) => {
+      const client = await connect("lfo_good", at);
+      const got = { tools: (await client.listTools()).tools.map((t) => t.name), instructions: client.getInstructions()! };
+      await client.close();
+      return got;
+    };
+    const [all, claude] = [await names("/mcp"), await names("/claude")];
+    expect(all.tools.filter((t) => !claude.tools.includes(t)).sort()).toEqual(["get_site_visitors", "list_pixel_sites"]);
+    expect(claude.instructions).not.toMatch(/visitor|pixel/i);
   });
 
   it("accepts an API key", async () => {

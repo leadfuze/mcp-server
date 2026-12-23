@@ -5,7 +5,8 @@ Find B2B leads, enrich contacts, validate emails and phone numbers, find buyers 
 This repository holds:
 
 - `src/`, `ui/`: the hosted server at `https://mcp.leadfuze.com/mcp` and the result cards it shows
-- `plugins/leadfuze/`: the Claude Code plugin, listed by `.claude-plugin/marketplace.json`
+- `/claude` on the same server: everything except the website visitor tools, for Claude's directory
+- `plugins/leadfuze/`: the Claude plugin, listed by `.claude-plugin/marketplace.json`
 - `listing/`: title, subtitle, description, keywords, review cases and screenshots for both directories
 - `scripts/package-chatgpt.mjs`: builds the ChatGPT plugin ZIP from the same skills and listing
 

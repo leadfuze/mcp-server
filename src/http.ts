@@ -5,7 +5,7 @@ import cors from "cors";
 import express, { type Request, type Response } from "express";
 import { LeadFuzeError } from "./api.js";
 import { authenticate } from "./auth.js";
-import { config, resourceUrl } from "./config.js";
+import { config, ENDPOINTS, type Endpoint, resourceUrl } from "./config.js";
 import { createServer } from "./server.js";
 import { challenge, SCOPE } from "./tools/kit.js";
 
@@ -21,9 +21,9 @@ export function createApp() {
   app.get("/icon.png", (_req, res) => void res.sendFile(fileURLToPath(new URL("./icon.png", import.meta.url)), { maxAge: "1d" }));
   app.get("/", (_req, res) => void res.redirect(302, "https://www.leadfuze.com/"));
 
-  const resource = (_req: Request, res: Response) =>
+  const resource = (at?: Endpoint) => (_req: Request, res: Response) =>
     void res.json({
-      resource: resourceUrl(),
+      resource: resourceUrl(at),
       resource_name: "LeadFuze",
       authorization_servers: [config.authServer],
       scopes_supported: [SCOPE, "openid", "email", "profile"],
@@ -32,8 +32,7 @@ export function createApp() {
       resource_policy_uri: "https://www.leadfuze.com/privacy/",
       resource_tos_uri: "https://www.leadfuze.com/terms/",
     });
-  app.get("/.well-known/oauth-protected-resource", resource);
-  app.get("/.well-known/oauth-protected-resource/mcp", resource);
+  app.get("/.well-known/oauth-protected-resource", resource());
   // older clients look for the sign-in server's metadata here instead of following authorization_servers
   app.get("/.well-known/oauth-authorization-server", (_req, res) => void res.redirect(302, `${config.authServer}/.well-known/oauth-authorization-server`));
 
@@ -42,34 +41,37 @@ export function createApp() {
     res.type("text/plain").send(config.openaiChallenge);
   });
 
-  app.post("/mcp", async (req, res) => {
-    const token = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? "")?.[1];
-    if (!token) return void rpcError(res.setHeader("WWW-Authenticate", challenge()), 401, "Sign in to LeadFuze to use this server.");
-    let identity;
-    try {
-      identity = await authenticate(token);
-    } catch (e) {
-      if (e instanceof LeadFuzeError && e.code === "auth") return void rpcError(res.setHeader("WWW-Authenticate", challenge("invalid_token")), 401, e.message);
-      console.error("[auth]", e instanceof Error ? e.message : e);
-      return void rpcError(res, 503, "LeadFuze could not check your sign-in. Try again in a moment.");
-    }
-    // stateless: every request gets its own server, so any instance can answer and nothing is shared between accounts
-    const server = createServer(token, identity, req.headers["user-agent"]);
-    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-    res.on("close", () => {
-      void transport.close();
-      void server.close();
+  for (const at of Object.keys(ENDPOINTS) as Endpoint[]) {
+    app.get(`/.well-known/oauth-protected-resource${at}`, resource(at));
+    app.post(at, async (req, res) => {
+      const token = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? "")?.[1];
+      if (!token) return void rpcError(res.setHeader("WWW-Authenticate", challenge(undefined, at)), 401, "Sign in to LeadFuze to use this server.");
+      let identity;
+      try {
+        identity = await authenticate(token);
+      } catch (e) {
+        if (e instanceof LeadFuzeError && e.code === "auth") return void rpcError(res.setHeader("WWW-Authenticate", challenge("invalid_token", at)), 401, e.message);
+        console.error("[auth]", e instanceof Error ? e.message : e);
+        return void rpcError(res, 503, "LeadFuze could not check your sign-in. Try again in a moment.");
+      }
+      // stateless: every request gets its own server, so any instance can answer and nothing is shared between accounts
+      const server = createServer(token, identity, req.headers["user-agent"], ENDPOINTS[at].visitors);
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+      res.on("close", () => {
+        void transport.close();
+        void server.close();
+      });
+      try {
+        await server.connect(transport);
+        await transport.handleRequest(req, res, req.body);
+      } catch (e) {
+        console.error("[mcp]", e);
+        if (!res.headersSent) rpcError(res, 500, "Something went wrong on our side.");
+      }
     });
-    try {
-      await server.connect(transport);
-      await transport.handleRequest(req, res, req.body);
-    } catch (e) {
-      console.error("[mcp]", e);
-      if (!res.headersSent) rpcError(res, 500, "Something went wrong on our side.");
-    }
-  });
-  // no server-initiated stream and no sessions to end
-  app.all("/mcp", (_req, res) => void rpcError(res.setHeader("Allow", "POST"), 405, "Use POST."));
+    // no server-initiated stream and no sessions to end
+    app.all(at, (_req, res) => void rpcError(res.setHeader("Allow", "POST"), 405, "Use POST."));
+  }
 
   // e.g. a body that isn't JSON
   app.use((err: any, _req: Request, res: Response, _next: unknown) => void rpcError(res, err?.status ?? 500, err?.status ? "Bad request." : "Something went wrong on our side."));

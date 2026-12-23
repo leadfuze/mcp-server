@@ -17,4 +17,11 @@ export const config = {
   version: "2.0.0",
 };
 
-export const resourceUrl = () => `${config.publicUrl}/mcp`;
+/**
+ * The addresses this server answers on. Claude's directory doesn't list tools that put names to anonymous website visitors,
+ * so its address leaves those two out; everything else is the same.
+ */
+export const ENDPOINTS = { "/mcp": { visitors: true }, "/claude": { visitors: false } } as const;
+export type Endpoint = keyof typeof ENDPOINTS;
+
+export const resourceUrl = (at: Endpoint = "/mcp") => `${config.publicUrl}${at}`;
