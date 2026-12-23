@@ -19,8 +19,8 @@ export const config = {
 
 /**
  * The addresses this server answers on. Claude's directory lists business-contact tools only when they return
- * business details, and never tools that put names to website visitors. So its address leaves out the visitor tools and exports
- * (their files hold every field LeadFuze has on a person). Everything else is the same.
+ * business details, and no tools that report what people do online. So its address leaves out website visitors, buyer intent
+ * and exports (their files hold every field LeadFuze has on a person). Everything else is the same.
  */
 export const ENDPOINTS = { "/mcp": { businessOnly: false }, "/claude": { businessOnly: true } } as const;
 export type Endpoint = keyof typeof ENDPOINTS;

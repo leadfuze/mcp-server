@@ -30,7 +30,7 @@ export function cardDomain(clientId = "", userAgent = ""): string | undefined {
 export function registerCard(server: McpServer, identity?: Identity, userAgent?: string) {
   const domain = cardDomain(identity?.client_id, userAgent);
   const ui = { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] }, ...(domain ? { domain } : {}) };
-  const description = "Shows LeadFuze results: leads, contact profiles, companies, validation results, intent topics and website visitors.";
+  const description = "Shows LeadFuze results as a list you can pick from.";
   server.registerResource("LeadFuze results", CARD_URI, { title: "LeadFuze results", description, mimeType: MIME, _meta: { ui } }, async () => ({
     contents: [{ uri: CARD_URI, mimeType: MIME, text: cardHtml(), _meta: { ui, "openai/widgetDescription": description } }],
   }));
